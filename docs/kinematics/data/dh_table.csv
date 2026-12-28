@@ -1,0 +1,7 @@
+i,theta_i,d_i [m],a_i [m],alpha_i [deg],joint
+1,q1,0.15185,0.0,90.0,shoulder_pan_joint
+2,q2,0.0,-0.24355,0.0,shoulder_lift_joint
+3,q3,0.0,-0.2132,0.0,elbow_joint
+4,q4,0.13105,0.0,90.0,wrist_1_joint
+5,q5,0.08535,0.0,-90.0,wrist_2_joint
+6,q6,0.0921,0.0,0.0,wrist_3_joint

@@ -1,0 +1,12 @@
+Workspace study (seed 2026), tool0 position in base, kinematics only
+reachable samples: 400000
+  max horizontal reach from base axis r_max = 0.6005 m (datasheet reach 0.500 m)
+  max distance from shoulder (frame 1 origin) = 0.6006 m
+  max horizontal reach of the wrist point (frame 5 origin) = 0.5570 m
+  z range = [-0.4304, 0.7327] m
+  volume (Pappus, 1 cm r-z cells) = 0.9176 m^3
+top-down samples (tool z = -z0): 200000
+  r range = [0.1311, 0.5577] m, z range = [-0.3970, 0.5165] m
+  volume = 0.6179 m^3 (67 % of the reachable volume)
+manipulability (translational) over 40000 samples: median 0.0091, max 0.0429 m^3
+

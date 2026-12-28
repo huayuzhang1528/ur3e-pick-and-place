@@ -1,0 +1,6 @@
+case,iterations,converged,pos_err [mm],rot_err [deg],cond(J) at solution
+unreachable (0.75 m away),100,False,1321.421,3.150,4.2e+01
+near wrist singularity (q5 = 1 deg),59,True,0.001,0.000,6.6e+02
+near elbow singularity (q3 = 2 deg),46,True,0.001,0.000,5.7e+02
+near folded-elbow singularity (q3 = 178 deg),72,True,0.001,0.000,7.3e+02
+near shoulder singularity (wrist above base axis),5,True,0.000,0.000,6.1e+01

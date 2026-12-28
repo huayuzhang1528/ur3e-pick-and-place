@@ -1,0 +1,4 @@
+FK validation: DH fk() vs URDF tree, 2000 random configurations (seed 662)
+position error [mm]: mean 6.048e-08, max 1.362e-07
+rotation error [deg]: mean 3.838e-07, max 2.415e-06
+named poses: 6 (see fk_validation_named.csv)

@@ -1,0 +1,7 @@
+Own IK: resolved-rate (Jacobian) IK, tool point = Hand-E TCP
+Jacobian check: max |J_analytic - J_numeric| = 3.54e-08 over 500 configurations; cond(J) at HOME = 15.1
+Path: horizontal circle r = 50 mm around the HOME TCP [-0.2985, -0.1312, 0.1467] m, one turn in 8 s, tool speed 39.3 mm/s, gripper pointing down
+Integration: Euler, dt = 0.01 s (801 steps); errors from the independent URDF FK
+
+open loop (K = 0 1/s): position error max 3.839e-01 mm, final 1.916e-01 mm; orientation error max 6.225e-05 deg; |q_dot| max 10.18 deg/s; cond(J) 14.3 .. 17.3
+closed loop (K = 5 1/s): position error max 3.782e-02 mm, final 3.692e-02 mm; orientation error max 6.723e-06 deg; |q_dot| max 10.19 deg/s; cond(J) 14.3 .. 17.3
