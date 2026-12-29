@@ -140,10 +140,11 @@ def test_every_pick_can_be_planned_and_keeps_the_tip_direction():
         x, y = rng.uniform(*area['x']), rng.uniform(*area['y'])
         if np.hypot(x, y) > area['max_radius']:
             continue
-        name, heading = NAMES[count % 3], rng.uniform(-180, 180)
+        name, heading = NAMES[count % len(NAMES)], rng.uniform(-180, 180)
         cfg = load_config()
         cfg.update(table_z=Z, instrument={'x': x, 'y': y, 'yaw': heading},
                    place=SETTINGS['slots'][name], keep_direction=True)
+        cfg['grasp_height'] = SETTINGS['grasp_height']
         cfg['release_height'] = cfg['grasp_height'] + 0.001
         by_name = {s.name: s for s in plan_pick_place(cfg, HOME)}
         close = next(s for s in by_name.values() if s.gripper_after == 'close')

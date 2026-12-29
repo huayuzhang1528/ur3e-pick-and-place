@@ -57,7 +57,7 @@ HOME -> pregrasp -> grasp -> [close] -> lift -> preplace -> place -> [open] -> r
 | Forward kinematics against the pose in Gazebo, 8 poses | at most 1.3 µm |
 | Jacobian IK along a 10 cm circle in 8 s | at most 0.038 mm |
 | Grasp in Gazebo | fingers stop at 11.1 to 11.2 mm, hemostat put down within 1 mm of the expected place |
-| Sorting with the camera in Gazebo, 21 random layouts | 63 of 63 tools in the right slot, median 0.5 mm and at most 3.8 mm off |
+| Sorting with the camera in Gazebo, 21 random layouts | 105 of 105 tools in the right slot, median 0.4 mm and at most 4.3 mm off |
 | Real UR3e | the whole recorded motion ran without a stop or an error. The gripper is not part of this run |
 
 ![Jacobian IK along a circle](docs/kinematics/figures/velocity_ik_circle.png)

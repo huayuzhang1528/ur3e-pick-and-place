@@ -89,6 +89,7 @@ class SortTools(PickPlace):
         cfg['table_z'] = self.settings['table_z']
         cfg['instrument'] = {'x': target.x, 'y': target.y, 'yaw': target.yaw}
         cfg['place'] = self.settings['slots'][target.name]
+        cfg['grasp_height'] = self.settings['grasp_height']
         cfg['release_height'] = cfg['grasp_height'] + 0.001     # no tray here
         cfg['keep_direction'] = True
         return cfg

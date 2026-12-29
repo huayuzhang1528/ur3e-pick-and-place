@@ -40,6 +40,10 @@ The hand turns by the angle between the tool's heading and the heading of its sl
 finger orientations that fit, the planner takes the one that turns the wrist less. If the gripper
 closes on nothing, the arm goes back to HOME and looks again, up to three times per tool.
 
+The fingertips close 1 mm above the table. Held higher, only the upper half of a thin tool is between
+the fingers: the scalpel and the needle holder then turned by up to 70 degrees while they were
+carried and were dragged along when the hand opened.
+
 Pick area, slots and limits are in `config/vision.yaml`.
 
 ## Calibrate
@@ -81,23 +85,26 @@ ros2 run ur3e_vision random_trials --count 7 --seed 1
 
 ## Results
 
-**Sorting in Gazebo.** 21 random layouts with three tools each, seeds 1, 2 and 3. A tool counts as
+**Sorting in Gazebo.** 21 random layouts with five tools each, seeds 1, 2 and 3. A tool counts as
 sorted if it lies flat within 10 mm and 10 degrees of its slot.
 
 | Tool | Sorted | Distance to the slot, median | largest | Angle, median | largest |
 |---|---|---|---|---|---|
-| hemostat | 21 of 21 | 0.7 mm | 1.4 mm | 0.7° | 1.0° |
-| scissors | 21 of 21 | 0.3 mm | 3.8 mm | 0.5° | 0.7° |
-| forceps | 21 of 21 | 0.6 mm | 1.7 mm | 0.3° | 0.4° |
+| hemostat | 21 of 21 | 0.6 mm | 1.7 mm | 0.7° | 0.8° |
+| scissors | 21 of 21 | 0.3 mm | 1.6 mm | 0.5° | 0.7° |
+| forceps | 21 of 21 | 0.2 mm | 4.3 mm | 0.3° | 0.4° |
+| scalpel | 21 of 21 | 0.5 mm | 2.0 mm | 0.3° | 0.5° |
+| needle holder | 21 of 21 | 0.6 mm | 4.3 mm | 1.7° | 1.9° |
 
-**Detection** on images that were not used for training:
+**Detection** on 500 images that were not used for training:
 
 | | |
 |---|---|
-| Tools found | 577 of 584, and all 425 that are at least 40 px from the edge of the crop |
-| False detections | none |
-| Position error of the grasp point | median 0.34 mm, 95 % within 0.78 mm, largest 1.43 mm |
-| Direction error | median 0.74°, 95 % within 2.07°, largest 3.06° |
+| Tools found | 1501 of 1510, and all 1071 that are at least 40 px from the edge of the crop |
+| False detections | 2, both next to the edge |
+| Position error of the grasp point | median 0.32 mm, 95 % within 0.76 mm, largest 5.16 mm |
+| Direction error | median 0.56°, 95 % within 1.97°, largest 16.3° |
+| The same two at least 40 px from the edge | largest 1.40 mm and 3.00° |
 
 **Calibration.** Reprojection error 0.04 px, points on the table within 0.05 mm.
 

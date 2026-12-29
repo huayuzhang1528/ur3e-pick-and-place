@@ -15,6 +15,10 @@ pick_area: {x: [-0.17, 0.25], y: [-0.40, -0.23], max_radius: 0.42}
 # Depth check: how far above the table the surface at the grasp point may be.
 height_range: [0.003, 0.015]
 
+# TCP above the table when the fingers close. The fingertips are then 1 mm above it and hold most
+# of the thickness, also of the thin tools, which would turn between the fingers otherwise.
+grasp_height: 0.002
+
 # One slot per tool. yaw is the direction in which the tip points.
 slots:
   hemostat: {x: -0.26, y: -0.06, yaw: 90.0}

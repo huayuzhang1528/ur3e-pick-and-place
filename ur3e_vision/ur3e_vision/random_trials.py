@@ -96,7 +96,7 @@ class Trials:
                               capture_output=True, text=True, timeout=60, check=True).stdout
         return {p['name']: (tuple(p['position'].get(k, 0.0) for k in 'xyz'),
                             tuple(p['orientation'].get(k, 0.0) for k in 'xyzw'))
-                for p in json.loads(text)['pose'] if p['name'] in NAMES}
+                for p in json.loads(text.splitlines()[0])['pose'] if p['name'] in NAMES}
 
     def place(self, layout):
         for tool in TOOLS:
