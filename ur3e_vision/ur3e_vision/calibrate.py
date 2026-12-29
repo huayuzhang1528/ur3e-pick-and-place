@@ -29,7 +29,31 @@ BOARD_THICKNESS = 0.002  # [m]
 
 def make_board():
     dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
+    if hasattr(cv2.aruco, 'CharucoBoard_create'):       # OpenCV 4.6, as in Ubuntu 24.04
+        return cv2.aruco.CharucoBoard_create(*SQUARES, SQUARE, MARKER, dictionary)
     return cv2.aruco.CharucoBoard(SQUARES, SQUARE, MARKER, dictionary)
+
+
+def draw_board(size):
+    board = make_board()
+    return board.draw(size) if hasattr(board, 'draw') else board.generateImage(size)
+
+
+def find_corners(image):
+    """Corners of the squares: where they are on the board [m], and in the image [px]."""
+    board = make_board()
+    if hasattr(cv2.aruco, 'CharucoDetector'):
+        pixels, ids, _, _ = cv2.aruco.CharucoDetector(board).detectBoard(image)
+        corners = board.getChessboardCorners()
+    else:
+        markers, marker_ids, _ = cv2.aruco.detectMarkers(image, board.dictionary)
+        if marker_ids is None:
+            return np.empty((0, 3)), np.empty((0, 2))
+        _, pixels, ids = cv2.aruco.interpolateCornersCharuco(markers, marker_ids, image, board)
+        corners = board.chessboardCorners
+    if ids is None:
+        return np.empty((0, 3)), np.empty((0, 2))
+    return np.asarray(corners)[ids.ravel()].astype(np.float64), pixels.reshape(-1, 2).astype(np.float64)
 
 
 def base_T_board(x, y, yaw_deg, top_z):
@@ -45,19 +69,17 @@ def base_T_board(x, y, yaw_deg, top_z):
 
 def locate_board(image, K):
     """camera_T_board and the mean reprojection error [px]."""
-    board = make_board()
-    corners, ids, _, _ = cv2.aruco.CharucoDetector(board).detectBoard(image)
-    if ids is None or len(ids) < 12:
-        raise RuntimeError(f'only {0 if ids is None else len(ids)} board corners found, need 12')
-    points, pixels = board.matchImagePoints(corners, ids)
+    points, pixels = find_corners(image)
+    if len(points) < 12:
+        raise RuntimeError(f'only {len(points)} board corners found, need 12')
     ok, rvec, tvec = cv2.solvePnP(points, pixels, K, None)
     if not ok:
         raise RuntimeError('the board pose could not be computed')
     projected, _ = cv2.projectPoints(points, rvec, tvec, K, None)
-    error = float(np.linalg.norm(projected.reshape(-1, 2) - pixels.reshape(-1, 2), axis=1).mean())
+    error = float(np.linalg.norm(projected.reshape(-1, 2) - pixels, axis=1).mean())
     T = np.eye(4)
     T[:3, :3], T[:3, 3] = cv2.Rodrigues(rvec)[0], tvec.ravel()
-    return T, error, len(ids)
+    return T, error, len(points)
 
 
 def main():

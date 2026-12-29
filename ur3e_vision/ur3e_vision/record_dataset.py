@@ -37,10 +37,10 @@ def rectangle(tool, x, y, yaw, margin=0.012):
 
 
 def random_layout(rng):
-    """{model name: (tool, x, y, yaw)} for 0 to 5 tools that do not touch."""
+    """{model name: (tool, x, y, yaw)} for 0 to 7 tools that do not touch."""
     pool = [(f'{t.name}_{i}', t) for t in TOOLS for i in range(COPIES)]
     layout, taken = {}, []
-    for k in rng.permutation(len(pool))[:rng.integers(0, 6)]:
+    for k in rng.permutation(len(pool))[:rng.integers(0, 8)]:
         name, tool = pool[k]
         for _ in range(30):
             x, y = rng.uniform(AREA[0], AREA[1]), rng.uniform(AREA[2], AREA[3])

@@ -67,7 +67,8 @@ class ToolDetector:
 
 def draw(image, detections, camera_scale=60):
     """The image with every detection marked."""
-    colours = {'hemostat': (60, 60, 230), 'scissors': (60, 170, 40), 'forceps': (220, 110, 30)}
+    colours = {'hemostat': (60, 60, 230), 'scissors': (60, 170, 40), 'forceps': (220, 110, 30),
+               'scalpel': (190, 50, 170), 'needle_holder': (20, 130, 240)}
     out = image.copy()
     for d in detections:
         colour = colours[d.name]
@@ -75,6 +76,6 @@ def draw(image, detections, camera_scale=60):
         tip = tuple(int(round(x)) for x in d.pixel + camera_scale * d.direction)
         cv2.arrowedLine(out, p, tip, colour, 2, cv2.LINE_AA, tipLength=0.2)
         cv2.circle(out, p, 5, colour, -1, cv2.LINE_AA)
-        cv2.putText(out, f'{d.name} {d.score:.2f}', (p[0] + 10, p[1] - 10),
+        cv2.putText(out, f'{d.name.replace("_", " ")} {d.score:.2f}', (p[0] + 10, p[1] - 10),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, colour, 1, cv2.LINE_AA)
     return out

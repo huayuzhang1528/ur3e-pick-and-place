@@ -1,4 +1,7 @@
-"""Geometry and decoding, without ROS and Gazebo."""
+"""Geometry, decoding and the network, without ROS and Gazebo."""
+
+import json
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -6,9 +9,9 @@ import pytest
 from ur3e_pick_place.grasp_poses import load_config
 from ur3e_pick_place.planner import plan_pick_place
 from ur3e_kinematics.kinematics import HOME, fk
-from ur3e_vision.calibrate import base_T_board, locate_board, make_board
+from ur3e_vision.calibrate import base_T_board, draw_board, locate_board
 from ur3e_vision.camera import Camera
-from ur3e_vision.detector import STRIDE, Detection, decode
+from ur3e_vision.detector import STRIDE, Detection, ToolDetector, decode
 from ur3e_vision.settings import load_settings
 from ur3e_vision.targets import Target, to_target
 from ur3e_vision.tools import NAMES, TOOLS, grasp_of
@@ -64,7 +67,7 @@ def test_calibration_recovers_the_camera(tilted):
     pose = (0.05, -0.33, 170.0)
     board = base_T_board(*pose, 0.01)
     px = 1000
-    picture = make_board().generateImage((8 * px // 10, 5 * px // 10))
+    picture = draw_board((8 * px // 10, 5 * px // 10))
     h, w = picture.shape
     corners = np.array([[0, 0, 0], [0.40, 0, 0], [0.40, 0.25, 0], [0, 0.25, 0]])
     seen = tilted.project(corners @ board[:3, :3].T + board[:3, 3]).astype(np.float32)
@@ -84,6 +87,20 @@ def test_decode_finds_the_peak_and_drops_the_weaker_neighbour():
     peaks = decode(heat, direction, offset, 0.4)
     assert [p[0] for p in peaks] == [1, 0]
     assert np.allclose(peaks[0][2:], [30.25 * STRIDE, 19.75 * STRIDE, 0, 1])
+
+
+def test_network_finds_the_tools_in_a_picture():
+    """One picture from the validation set, with the labels the recorder wrote."""
+    folder = Path(__file__).parent / 'data'
+    labels = json.loads((folder / 'tools.json').read_text())
+    image = cv2.imread(str(folder / 'tools.jpg'))
+    h, w = image.shape[:2]
+    found = ToolDetector(SETTINGS['model_file'], (0, 0, w, h), SETTINGS['threshold'])(image)
+    assert sorted(d.name for d in found) == sorted(NAMES[c] for c, *_ in labels)
+    for c, u, v, du, dv in labels:
+        d = min((d for d in found if d.name == NAMES[c]), key=lambda d: np.hypot(*(d.pixel - (u, v))))
+        assert np.hypot(*(d.pixel - (u, v))) < 3
+        assert d.direction @ (du, dv) > np.cos(np.radians(5))
 
 
 def detection(camera, name, x, y, heading):

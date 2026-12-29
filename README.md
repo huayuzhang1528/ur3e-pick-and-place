@@ -1,14 +1,16 @@
 # UR3e Pick and Place
 
+[![Build and test](https://github.com/huayuzhang1528/ur3e-pick-and-place/actions/workflows/build.yml/badge.svg)](https://github.com/huayuzhang1528/ur3e-pick-and-place/actions/workflows/build.yml)
+
 A UR3e arm with a Robotiq Hand-E gripper picks up a surgical hemostat from a table, lifts
 it, carries it and puts it down at a set place. The full task runs in Gazebo on ROS 2
 Humble. The recorded arm motion was also played on a real UR3e.
 
 With a camera above the table the arm also **finds** its tools: a neural network recognizes a
-hemostat, scissors and forceps lying anywhere on the table, and the arm sorts each one into its own
-slot. This part runs in Gazebo on ROS 2 Jazzy.
+hemostat, scissors, forceps, a scalpel and a needle holder in random places on the table, and the
+arm sorts each one into its own slot. This part runs in Gazebo on ROS 2 Jazzy.
 
-![Left: the camera finds the three tools. Right: the tools in their slots, arm turned aside](media/tool_sorting.png)
+![Left: the camera finds the five tools. Right: the tools in their slots, arm turned aside](media/tool_sorting.png)
 
 *Left: what the network finds. Right: the same table after sorting, with the arm turned aside.*
 
@@ -32,7 +34,7 @@ HOME -> pregrasp -> grasp -> [close] -> lift -> preplace -> place -> [open] -> r
 | `ur3e_kinematics` | DH model, forward kinematics, two inverse kinematics solvers, validation and workspace study. See [docs/kinematics](docs/kinematics/README.md) |
 | `ur3e_hande_sim` | Gazebo world, UR3e with the Hand-E, force-limited finger control and one gripper action for both fingers. See its [README](ur3e_hande_sim/README.md) |
 | `ur3e_vision` | Camera calibration, tool detection, sorting node, training code. See its [README](ur3e_vision/README.md) |
-| `ur3e_vision_sim` | Gazebo Harmonic cell with an RGB-D camera and three tools. See its [README](ur3e_vision_sim/README.md) |
+| `ur3e_vision_sim` | Gazebo Harmonic cell with an RGB-D camera and five tools. See its [README](ur3e_vision_sim/README.md) |
 | `ur3e_pick_place` | Grasp poses, timed joint trajectories and the state machine that drives the arm and the gripper. See its [README](ur3e_pick_place/README.md) |
 
 - **Motion.** Moves between places are interpolated in joint space. Moves near the hemostat

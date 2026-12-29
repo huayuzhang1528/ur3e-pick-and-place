@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the scissors and forceps models and the table texture.
+"""Builds the scissors, forceps, scalpel and needle holder models and the table texture.
 
 Every tool model uses the frame of the hemostat model: the origin is the centre of the
 tool, the long axis is y, the tip points to -y and the thickness is along z. Dimensions
@@ -56,7 +56,7 @@ CONFIG = '''<?xml version="1.0"?>
   <name>{name}</name>
   <version>1.0</version>
   <sdf version="1.9">model.sdf</sdf>
-  <description>Surgical {name}, long axis along y, tip towards -y.</description>
+  <description>Surgical {title}, long axis along y, tip towards -y.</description>
 </model>
 '''
 
@@ -83,7 +83,7 @@ def write_model(name, outline, thickness, mass, extras=(), boxes=()):
         collisions='\n'.join(COLLISION.format(name=n, x=x, y=y, yaw=yaw, w=bw, l=bl, t=thickness)
                              for n, x, y, yaw, bw, bl in boxes))
     (folder / 'model.sdf').write_text(text, newline='\n')
-    (folder / 'model.config').write_text(CONFIG.format(name=name), newline='\n')
+    (folder / 'model.config').write_text(CONFIG.format(name=name, title=name.replace('_', ' ')), newline='\n')
     print(f'{name}: {w * 1000:.1f} x {length * 1000:.1f} x {thickness * 1000:.1f} mm, '
           f'{len(mesh.faces)} faces')
 
@@ -133,6 +133,45 @@ def forceps():
     ])
 
 
+def scalpel():
+    handle = Polygon([(-0.0035, 0.070), (0.0035, 0.070), (0.0040, 0.060), (0.0040, 0.000),
+                      (0.0055, -0.015), (0.0050, -0.028), (0.0030, -0.036), (-0.0030, -0.036),
+                      (-0.0050, -0.028), (-0.0055, -0.015), (-0.0040, 0.000), (-0.0040, 0.060)])
+    blade = Polygon([(-0.0030, -0.034), (0.0030, -0.034), (0.0034, -0.044), (0.0032, -0.058),
+                     (0.0010, -0.067), (-0.0030, -0.070)])
+    slot = LineString([(0, 0.030), (0, 0.055)]).buffer(0.0012)
+    write_model('scalpel', unary_union([handle.difference(slot), blade]), 0.0065, 0.025, boxes=[
+        ('handle', 0, 0.0350, 0, 0.0080, 0.0700),
+        ('neck', 0, -0.0170, 0, 0.0106, 0.0340),
+        ('blade', 0, -0.0520, 0, 0.0062, 0.0360),
+    ])
+
+
+def needle_holder():
+    """Short, blunt jaws and long, almost parallel shanks with small rings."""
+    pivot = (0.0, -0.040)
+    jaws = Polygon([(-0.0058, -0.036), (0.0058, -0.036), (0.0050, -0.055), (0.0036, -0.075),
+                    (-0.0036, -0.075), (-0.0050, -0.055)])
+    parts = [Point(pivot).buffer(0.0068), jaws]
+    for side in (-1, 1):
+        ring_centre = (side * 0.0150, 0.0640)
+        ring = Point(ring_centre).buffer(0.0110)
+        hole = Point(ring_centre).buffer(0.0078)
+        shank = LineString([pivot, (side * 0.0042, -0.020), (side * 0.0062, 0.030),
+                            (side * 0.0110, 0.0560)])
+        parts += [ring.difference(hole), shank.buffer(0.0026).difference(hole)]
+    parts.append(LineString([(-0.0070, 0.036), (0.0070, 0.036)]).buffer(0.0018))   # ratchet
+    screw = Point(pivot).buffer(0.0036)
+    write_model('needle_holder', unary_union(parts), 0.008, 0.050, extras=[(screw, 0.0008)], boxes=[
+        ('jaws', 0, -0.0560, 0, 0.0100, 0.0380),
+        ('pivot', 0, -0.0400, 0, 0.0130, 0.0130),
+        ('shank_left', -0.0060, 0.0100, np.radians(4), 0.0056, 0.0880),
+        ('shank_right', 0.0060, 0.0100, np.radians(-4), 0.0056, 0.0880),
+        ('ring_left', -0.0150, 0.0640, 0, 0.0220, 0.0220),
+        ('ring_right', 0.0150, 0.0640, 0, 0.0220, 0.0220),
+    ])
+
+
 def table_texture():
     """Plywood: long stretched noise along the grain."""
     rng = np.random.default_rng(3)
@@ -151,4 +190,6 @@ def table_texture():
 if __name__ == '__main__':
     scissors()
     forceps()
+    scalpel()
+    needle_holder()
     table_texture()

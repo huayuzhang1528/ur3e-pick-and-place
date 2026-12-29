@@ -165,12 +165,15 @@ def calibration_board(x, y):
     </model>'''
 
 
-HALF_HEIGHT = {'hemostat': 0.0043, 'scissors': 0.0035, 'forceps': 0.0045}
+HALF_HEIGHT = {'hemostat': 0.0043, 'scissors': 0.0035, 'forceps': 0.0045,
+               'scalpel': 0.00325, 'needle_holder': 0.0040}
 
 if __name__ == '__main__':
     WORLDS.mkdir(exist_ok=True)
     write_board_picture(WORLDS.parent / 'models/table/materials/charuco.png')
-    start = [('hemostat', -0.20, 0.30, 0.6), ('scissors', -0.05, 0.33, 2.4), ('forceps', 0.09, 0.32, -0.8)]
+    start = [('hemostat', -0.21, 0.30, 0.6), ('scissors', -0.09, 0.34, 2.4),
+             ('forceps', 0.10, 0.25, -0.8), ('scalpel', 0.01, 0.28, 1.2),
+             ('needle_holder', 0.13, 0.36, -1.9)]
     tools = ''.join(tool(m, m, x, y, yaw, HALF_HEIGHT[m]) for m, x, y, yaw in start)
     # two of each, moved to random places by the dataset recorder
     pool = ''.join(tool(m, f'{m}_{i}', -0.45 + 0.15 * i, 2 + 0.3 * k, 0, h, static=True)

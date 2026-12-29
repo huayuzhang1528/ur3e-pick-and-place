@@ -9,7 +9,7 @@ ros2 launch ur3e_vision_sim sim.launch.py [world:=tools] [gui:=false]
 
 | World | Content |
 |---|---|
-| `tools` | Hemostat, scissors and forceps on the table |
+| `tools` | Hemostat, scissors, forceps, scalpel and needle holder on the table |
 | `dataset` | Two of each tool, moved around by `record_dataset` |
 | `calibration` | ChArUco board, 8 x 5 squares of 50 mm |
 
@@ -20,5 +20,5 @@ ros2 launch ur3e_vision_sim sim.launch.py [world:=tools] [gui:=false]
 | `/joint_trajectory_controller/follow_joint_trajectory` | `control_msgs/FollowJointTrajectory` |
 | `/gripper_controller/gripper_cmd` | `control_msgs/GripperCommand` |
 
-`scripts/generate_tools.py` writes the scissors, the forceps and the table picture.
+`scripts/generate_tools.py` writes the table picture and all tools but the hemostat.
 `scripts/generate_worlds.py` writes the three worlds and the calibration board.

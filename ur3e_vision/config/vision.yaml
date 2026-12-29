@@ -20,5 +20,7 @@ slots:
   hemostat: {x: -0.26, y: -0.06, yaw: 90.0}
   scissors: {x: -0.34, y: -0.06, yaw: 90.0}
   forceps: {x: -0.42, y: -0.06, yaw: 90.0}
+  scalpel: {x: 0.32, y: -0.06, yaw: 90.0}
+  needle_holder: {x: 0.40, y: -0.06, yaw: 90.0}
 
 max_attempts: 3                       # per tool, if the gripper closes on nothing

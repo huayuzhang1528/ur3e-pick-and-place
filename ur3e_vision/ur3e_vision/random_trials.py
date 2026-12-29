@@ -141,7 +141,7 @@ def main():
             rows.append([args.seed, k, tool.name, int(ok), round(distance * 1000, 2),
                          *np.round(error * 1000, 2),
                          round(angle, 2), round(tilt, 2)])
-            print(f'trial {k} {tool.name:9s} {"ok  " if ok else "FAIL"} {distance * 1000:5.1f} mm '
+            print(f'trial {k} {tool.name:13s} {"ok  " if ok else "FAIL"} {distance * 1000:5.1f} mm '
                   f'({error[0] * 1000:+.1f}, {error[1] * 1000:+.1f}) '
                   f'{angle:5.1f} deg, tilt {tilt:.1f}', flush=True)
         print(f'  exit code {node.returncode}, {time.monotonic() - started:.0f} s', flush=True)

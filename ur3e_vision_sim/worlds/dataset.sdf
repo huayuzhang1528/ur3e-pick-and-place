@@ -125,5 +125,29 @@
       <static>true</static>
       <pose>-0.30000000000000004 2.6 0.7775 0 0 0</pose>
     </include>
+    <include>
+      <uri>model://scalpel</uri>
+      <name>scalpel_0</name>
+      <static>true</static>
+      <pose>-0.45 2.9 0.7762 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://scalpel</uri>
+      <name>scalpel_1</name>
+      <static>true</static>
+      <pose>-0.30000000000000004 2.9 0.7762 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://needle_holder</uri>
+      <name>needle_holder_0</name>
+      <static>true</static>
+      <pose>-0.45 3.2 0.7770 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://needle_holder</uri>
+      <name>needle_holder_1</name>
+      <static>true</static>
+      <pose>-0.30000000000000004 3.2 0.7770 0 0 0</pose>
+    </include>
   </world>
 </sdf>

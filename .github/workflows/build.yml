@@ -1,0 +1,36 @@
+name: Build and test
+
+on: [push, pull_request]
+
+jobs:
+  ros:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src/ur3e-pick-and-place
+      - uses: actions/checkout@v4
+        with:
+          repository: macmacal/robotiq_hande_description
+          path: src/robotiq_hande_description
+      - name: Install dependencies
+        run: |
+          apt-get update
+          rosdep update
+          rosdep install --from-paths src --ignore-src -y \
+            --skip-keys "enpm662_description enpm662_gazebo ign_ros2_control"
+      - name: Build
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build
+      - name: Test
+        run: |
+          source install/setup.bash
+          cd src/ur3e-pick-and-place
+          for package in ur3e_kinematics ur3e_pick_place ur3e_vision; do
+            python3 -m pytest -q $package/test
+          done
