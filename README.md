@@ -20,6 +20,7 @@ arm sorts each one into its own slot. This part runs in Gazebo on ROS 2 Jazzy.
 
 ## Demo videos
 
+- [Sorting five tools with the camera in Gazebo](https://youtu.be/ayzJOkX1_WM)
 - [Pick and place in Gazebo](https://youtu.be/y8TAulMdwqs)
 - [Arm motion on the real UR3e](https://youtu.be/ZAM5sSqVsRQ)
 
