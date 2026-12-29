@@ -57,10 +57,10 @@ def to_trajectory(seg):
 
 
 class PickPlace(Node):
-    def __init__(self):
-        super().__init__('pick_place')
+    def __init__(self, name='pick_place', gripper='stub'):
+        super().__init__(name)
         self.declare_parameter('config', '')
-        self.declare_parameter('gripper', 'stub')
+        self.declare_parameter('gripper', gripper)
         self.declare_parameter('controller_action',
                                '/scaled_joint_trajectory_controller/follow_joint_trajectory')
         self.declare_parameter('log_dir', '')
@@ -107,9 +107,10 @@ class PickPlace(Node):
 
     # -- blocking helpers, called from the main thread while an executor spins -------------
     def wait_for(self, fut, timeout):
-        t0 = time.monotonic()
+        """The timeout counts ROS time, so a slow simulation is not taken for an error."""
+        t0, wall0 = self.now(), time.monotonic()
         while not fut.done():
-            if time.monotonic() - t0 > timeout:
+            if self.now() - t0 > timeout or time.monotonic() - wall0 > 10 * timeout:
                 raise TimeoutError('timed out waiting for the controller')
             time.sleep(0.01)
         return fut.result()
@@ -134,7 +135,8 @@ class PickPlace(Node):
             raise RuntimeError(f'gripper {what} failed')
         self.event('gripper closed' if what == 'close' else 'gripper open')
 
-    def run(self):
+    def wait_until_ready(self):
+        """Returns when the arm, the joint states and the gripper are available."""
         self.get_logger().info(f'waiting for {self.client._action_name} ...')
         if not self.client.wait_for_server(timeout_sec=180.0):
             raise RuntimeError('arm controller action server not available')
@@ -143,8 +145,17 @@ class PickPlace(Node):
             if time.monotonic() - t0 > 20.0:
                 raise RuntimeError('no /joint_states received')
             time.sleep(0.05)
+        # In simulation the time is 0 until the first /clock message, and a timeout that starts
+        # at 0 is over as soon as the real simulation time arrives.
+        while self.now() == 0.0:
+            if time.monotonic() - t0 > 20.0:
+                raise RuntimeError('no /clock received')
+            time.sleep(0.05)
         if hasattr(self.gripper, 'wait_for_server') and not self.gripper.wait_for_server(60.0):
             raise RuntimeError('gripper action server not available')
+
+    def run(self):
+        self.wait_until_ready()
         q_start = self.q_meas.copy()
         self.get_logger().info(f'start q [deg] = {np.degrees(q_start).round(1).tolist()}')
 

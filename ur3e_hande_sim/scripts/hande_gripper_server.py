@@ -11,6 +11,11 @@ action that ur3e_pick_place uses,
 
 and forwards every goal to both finger controllers. The result reports the left finger;
 reached_goal only if both fingers reached the goal, stalled if either stopped on an object.
+
+The two goals never arrive at exactly the same time. When the hand opens, the finger that is
+still closing would push the object after the one that is already moving away. With the
+parameter relax_before_opening both fingers first get the position where they are as their
+goal, so neither pushes any more, and only then the goal to open.
 """
 
 import time
@@ -29,6 +34,8 @@ class HandEGripperServer(Node):
     def __init__(self):
         super().__init__('hande_gripper_server')
         self.declare_parameter('timeout', 10.0)
+        self.declare_parameter('relax_before_opening', False)
+        self.gripped = None         # finger position [m] while something is held
         group = ReentrantCallbackGroup()
         self.fingers = [ActionClient(self, GripperCommand, name, callback_group=group)
                         for name in FINGERS]
@@ -44,33 +51,45 @@ class HandEGripperServer(Node):
             time.sleep(0.005)
         return future.result()
 
+    def move(self, position, max_effort, timeout):
+        """Both fingers to a position. Their two results, or a text that says what failed."""
+        goal = GripperCommand.Goal()
+        goal.command.position, goal.command.max_effort = position, max_effort
+        handles = [self.wait(c.send_goal_async(goal), timeout) for c in self.fingers]
+        if any(h is None or not h.accepted for h in handles):
+            return 'a finger controller rejected the goal'
+        results = [self.wait(h.get_result_async(), timeout) for h in handles]
+        if any(r is None for r in results):
+            return 'a finger controller timed out'
+        return [r.result for r in results]
+
     def execute(self, goal_handle):
         timeout = self.get_parameter('timeout').value
-        goal = GripperCommand.Goal()
-        goal.command = goal_handle.request.command
+        command = goal_handle.request.command
         result = GripperCommand.Result()
         for client in self.fingers:
             if not client.wait_for_server(timeout_sec=timeout):
                 self.get_logger().error(f'{client._action_name} not available')
                 goal_handle.abort()
                 return result
-        handles = [self.wait(c.send_goal_async(goal), timeout) for c in self.fingers]
-        if any(h is None or not h.accepted for h in handles):
-            self.get_logger().error('a finger controller rejected the goal')
+        if (self.get_parameter('relax_before_opening').value and self.gripped is not None
+                and command.position > self.gripped):
+            self.move(self.gripped, command.max_effort, timeout)
+            time.sleep(0.3)
+        results = self.move(command.position, command.max_effort, timeout)
+        if isinstance(results, str):
+            self.get_logger().error(results)
             goal_handle.abort()
             return result
-        results = [self.wait(h.get_result_async(), timeout) for h in handles]
-        if any(r is None for r in results):
-            self.get_logger().error('a finger controller timed out')
-            goal_handle.abort()
-            return result
-        left, right = results[0].result, results[1].result
+        left, right = results
+        self.gripped = ((left.position + right.position) / 2 if left.stalled and right.stalled
+                        else None)
         result.position = left.position
         result.effort = left.effort
         result.stalled = left.stalled or right.stalled
         result.reached_goal = left.reached_goal and right.reached_goal
         self.get_logger().info(
-            f'goal {goal.command.position * 1000:.1f} mm: fingers at {left.position * 1000:.1f} / '
+            f'goal {command.position * 1000:.1f} mm: fingers at {left.position * 1000:.1f} / '
             f'{right.position * 1000:.1f} mm, reached={result.reached_goal}, stalled={result.stalled}')
         goal_handle.succeed()
         return result

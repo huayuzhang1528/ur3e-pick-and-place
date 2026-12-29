@@ -61,9 +61,9 @@ class HandEGripper:
         return self.client.wait_for_server(timeout_sec=timeout)
 
     def _wait(self, fut, timeout):
-        t0 = time.monotonic()
+        t0, wall0 = self.clock(), time.monotonic()
         while not fut.done():
-            if time.monotonic() - t0 > timeout:
+            if self.clock() - t0 > timeout or time.monotonic() - wall0 > 10 * timeout:
                 raise TimeoutError('gripper action timed out')
             time.sleep(0.01)
         return fut.result()

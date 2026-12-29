@@ -1,0 +1,47 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 500  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    joint_trajectory_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    hande_left_controller:
+      type: effort_controllers/GripperActionController
+    hande_right_controller:
+      type: effort_controllers/GripperActionController
+
+joint_trajectory_controller:
+  ros__parameters:
+    joints:
+      - shoulder_pan_joint
+      - shoulder_lift_joint
+      - elbow_joint
+      - wrist_1_joint
+      - wrist_2_joint
+      - wrist_3_joint
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    constraints:
+      stopped_velocity_tolerance: 0.2
+      goal_time: 0.0
+
+hande_left_controller:
+  ros__parameters:
+    joint: robotiq_hande_left_finger_joint
+    goal_tolerance: 0.001
+    allow_stalling: true
+    stall_velocity_threshold: 0.001
+    stall_timeout: 0.5
+    gains:
+      robotiq_hande_left_finger_joint: {p: 2000.0, i: 0.0, d: 20.0, i_clamp: 0.0}
+
+hande_right_controller:
+  ros__parameters:
+    joint: robotiq_hande_right_finger_joint
+    goal_tolerance: 0.001
+    allow_stalling: true
+    stall_velocity_threshold: 0.001
+    stall_timeout: 0.5
+    gains:
+      robotiq_hande_right_finger_joint: {p: 2000.0, i: 0.0, d: 20.0, i_clamp: 0.0}

@@ -1,0 +1,24 @@
+# Perception and sorting. Positions are in the robot frame `base` [m], angles in degrees.
+
+camera_file: config/camera.yaml       # written by `ros2 run ur3e_vision calibrate`
+model_file: models/tools.onnx
+
+crop: [351, 197, 512, 320]            # part of the image the network sees: u, v, width, height
+threshold: 0.4                        # lowest score that counts as a tool
+
+table_z: 0.00675                      # height of the table top
+world_table_top: 0.773                # the same height in the Gazebo world
+
+# Where tools are picked up. The arm reaches down to the table up to about 0.42 m.
+pick_area: {x: [-0.17, 0.25], y: [-0.40, -0.23], max_radius: 0.42}
+
+# Depth check: how far above the table the surface at the grasp point may be.
+height_range: [0.003, 0.015]
+
+# One slot per tool. yaw is the direction in which the tip points.
+slots:
+  hemostat: {x: -0.26, y: -0.06, yaw: 90.0}
+  scissors: {x: -0.34, y: -0.06, yaw: 90.0}
+  forceps: {x: -0.42, y: -0.06, yaw: 90.0}
+
+max_attempts: 3                       # per tool, if the gripper closes on nothing

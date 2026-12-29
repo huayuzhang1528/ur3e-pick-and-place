@@ -47,12 +47,18 @@ def waypoints(cfg, flip_pick=False, flip_place=False):
 
     The parallel fingers grasp the same way at yaw and yaw + 180 deg; flip_pick / flip_place
     choose the second one (the planner picks whichever turns the wrist less).
+
+    With cfg['keep_direction'] the yaws are directions (0 to 360 deg), not just axes: the
+    tool is put down pointing along place.yaw. That fixes the hand at the place pose, so
+    flip_place then has to equal flip_pick.
     """
     z0 = cfg['table_z']
     off = cfg['finger_yaw_offset']
     obj, tray = cfg['instrument'], cfg['place']
     yaw_pick = normalize_yaw(obj['yaw'] + off) + (180.0 if flip_pick else 0.0)
     yaw_place = normalize_yaw(tray['yaw'] + off) + (180.0 if flip_place else 0.0)
+    if cfg.get('keep_direction'):
+        yaw_place = yaw_pick + tray['yaw'] - obj['yaw'] + (180.0 if flip_place != flip_pick else 0.0)
     z_grasp = z0 + cfg['grasp_height']
     z_release = z0 + cfg['release_height']
     z_transit = z0 + cfg['transit_height']

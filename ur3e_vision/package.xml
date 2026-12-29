@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ur3e_vision</name>
+  <version>0.1.0</version>
+  <description>Finds surgical tools with an overhead camera and sorts them with the UR3e.</description>
+  <maintainer email="huayuzhang1528@users.noreply.github.com">Huayu Zhang</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>ros_gz_interfaces</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>ur3e_kinematics</exec_depend>
+  <exec_depend>ur3e_pick_place</exec_depend>
+  <exec_depend>ur3e_vision_sim</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

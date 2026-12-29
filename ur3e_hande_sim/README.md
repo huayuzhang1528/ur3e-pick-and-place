@@ -40,6 +40,10 @@ How the gripper works in Gazebo, and why:
   a velocity servo that has no force limit, and the fingers pushed through the hemostat. With
   effort control and the URDF mimic tag, the right finger did not move, because
   `ign_ros2_control` on Humble does not pass effort commands to a mimic joint.
+* The two finger controllers never start at exactly the same time, so when the hand opens, the
+  finger that is still closing can push the object several millimetres to the side. With the
+  parameter `relax_before_opening` the server first makes both fingers hold their position
+  without force, then opens. `ur3e_vision_sim` uses it.
 * `urdf/robotiq_hande_gz.xacro` is the Hand-E macro without its comments and mimic tag. The
   base launch file passes `robot_description` without `ParameterValue`, so a comment that
   contains a colon followed by a space makes the launch fail.

@@ -141,16 +141,15 @@ def plan_pick_place(cfg, q_start=HOME):
     def jseg(name, q0, q1, duration):
         return joint_segment(name, q0, q1, duration, pts['joint'], step)
     q_start = np.asarray(q_start, float)
-    q_home = unwrap_to(HOME, q_start)
 
     def seed_for(T, q_from):
         """q_from with the base joint turned towards the target (azimuth_seed)."""
         return azimuth_seed(tcp_goal_to_flange(T)[:3, 3], base=q_from)
 
-    def best_flip(name, q_from, flip_other):
+    def best_flip(name, q_from, flip_other, flips=(False, True)):
         """The yaw (or yaw + 180) whose IK solution is closest to q_from."""
         best = None
-        for flip in (False, True):
+        for flip in flips:
             T = waypoints(cfg, flip, flip_other)[name] if name == 'pregrasp' else \
                 waypoints(cfg, flip_other, flip)[name]
             try:
@@ -161,14 +160,16 @@ def plan_pick_place(cfg, q_start=HOME):
             if best is None or cost < best[0]:
                 best = (cost, flip, q)
         if best is None:
-            raise PlanError(f'IK failed for {name} with both finger orientations')
+            raise PlanError(f'IK failed for {name} with every allowed finger orientation')
         return best[1], best[2]
 
     segs = []
-    segs.append(jseg('to_home', q_start, q_home, dur['home']))
-    flip_pick, q_pre = best_flip('pregrasp', q_home, False)
+    # HOME itself, not the nearest equivalent angles: the wrist can turn by up to 360 deg in a
+    # cycle, and has to turn back before the next one or it reaches its joint limit.
+    segs.append(jseg('to_home', q_start, HOME, dur['home']))
+    flip_pick, q_pre = best_flip('pregrasp', HOME, False)
     wp = waypoints(cfg, flip_pick, False)
-    seg = jseg('to_pregrasp', q_home, q_pre, dur['transit'])
+    seg = jseg('to_pregrasp', HOME, q_pre, dur['transit'])
     seg.goal = wp['pregrasp']
     segs.append(seg)
     seg = cartesian_segment('approach', wp['pregrasp'], wp['grasp'], q_pre, dur['approach'], nc)
@@ -177,7 +178,8 @@ def plan_pick_place(cfg, q_start=HOME):
     segs.append(cartesian_segment('lift', wp['grasp'], wp['lift'], segs[-1].q[-1],
                                   dur['depart'], nc))
     q_lift = segs[-1].q[-1]
-    flip_place, q_preplace = best_flip('preplace', q_lift, flip_pick)
+    flips = (flip_pick,) if cfg.get('keep_direction') else (False, True)
+    flip_place, q_preplace = best_flip('preplace', q_lift, flip_pick, flips)
     wp = waypoints(cfg, flip_pick, flip_place)
     seg = jseg('transit', q_lift, q_preplace, dur['transit'])
     seg.goal = wp['preplace']
@@ -187,8 +189,7 @@ def plan_pick_place(cfg, q_start=HOME):
     segs.append(seg)
     segs.append(cartesian_segment('retreat', wp['place'], wp['retreat'], segs[-1].q[-1],
                                   dur['depart'], nc))
-    segs.append(jseg('return_home', segs[-1].q[-1], unwrap_to(HOME, segs[-1].q[-1]),
-                     dur['transit']))
+    segs.append(jseg('return_home', segs[-1].q[-1], HOME, dur['transit']))
 
     for seg in segs:
         check_segment(seg, step)

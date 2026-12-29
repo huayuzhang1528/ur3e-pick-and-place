@@ -102,3 +102,14 @@ def test_stub_gripper_records_events():
     assert g.is_closed()
     g.open()
     assert [e for _, e in g.events] == ['closed', 'open']
+
+
+def test_wrist_turns_back_between_cycles():
+    """A wrist that is one turn further than at HOME must not stay there: the next cycle would
+    run into the joint limit at 360 deg."""
+    q_start = HOME + np.array([0, 0, 0, 0, 0, 2 * np.pi])
+    segs = plan_pick_place(CFG, q_start)
+    assert np.allclose(segs[-1].q[-1], HOME)
+    assert np.allclose(segs[1].q[0], HOME)
+    fastest = max(np.abs(s.qd[:, 5]).max() for s in segs)
+    assert fastest < np.radians(360)        # speed limit of wrist 3
