@@ -117,6 +117,8 @@ def main():
     parser.add_argument('--count', type=int, default=10)
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--out', type=Path, default=Path('trials.csv'))
+    parser.add_argument('--sorter', default='ur3e_vision', metavar='PACKAGE',
+                        help='package whose sort_tools is run, ur3e_vision or ur3e_moveit')
     args = parser.parse_args()
     settings = load_settings()
     rclpy.init()
@@ -127,7 +129,7 @@ def main():
         trials.place(random_layout(rng, settings))
         time.sleep(2.0)
         started = time.monotonic()
-        node = subprocess.run(['ros2', 'run', 'ur3e_vision', 'sort_tools', '--ros-args',
+        node = subprocess.run(['ros2', 'run', args.sorter, 'sort_tools', '--ros-args',
                                '-p', 'use_sim_time:=true', '-p',
                                'controller_action:=/joint_trajectory_controller/'
                                'follow_joint_trajectory'], capture_output=True, text=True)

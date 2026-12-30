@@ -22,7 +22,7 @@ from rclpy.qos import QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import Image
 from ur3e_kinematics.kinematics import HOME
 from ur3e_pick_place.pick_place_node import PickPlace
-from ur3e_pick_place.planner import PlanError, joint_segment, plan_pick_place
+from ur3e_pick_place.planner import PlanError, joint_segment
 
 from .camera import Camera
 from .detector import ToolDetector, draw
@@ -94,15 +94,18 @@ class SortTools(PickPlace):
         cfg['keep_direction'] = True
         return cfg
 
+    def plan_home(self, q):
+        return joint_segment('to_home', q, HOME, self.cfg['durations']['home'],
+                             self.cfg['points']['joint'], self.cfg['max_joint_step_deg'])
+
     def go_home(self):
         q = self.q_meas.copy()
         if np.abs(q - HOME).max() > 0.01:
-            self.execute(joint_segment('to_home', q, HOME, self.cfg['durations']['home'],
-                                       self.cfg['points']['joint'], self.cfg['max_joint_step_deg']))
+            self.execute(self.plan_home(q))
 
     def pick_and_place(self, target):
         """True if the tool was put down; False if the gripper closed on nothing."""
-        segments = plan_pick_place(self.task_for(target), self.q_meas.copy())
+        segments = self.plan(self.task_for(target), self.q_meas.copy())
         self.grip('open')
         for segment in segments:
             self.execute(segment)
@@ -148,9 +151,9 @@ class SortTools(PickPlace):
             raise RuntimeError(f'could not sort: {", ".join(left)}')
 
 
-def main():
+def main(node_type=SortTools):
     rclpy.init()
-    node = SortTools()
+    node = node_type()
     executor = MultiThreadedExecutor()
     executor.add_node(node)
     threading.Thread(target=executor.spin, daemon=True).start()

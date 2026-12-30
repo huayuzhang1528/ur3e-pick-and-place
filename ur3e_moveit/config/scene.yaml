@@ -1,0 +1,24 @@
+# What MoveIt knows about the surroundings. Boxes in the robot frame `base` [m]:
+# center (x, y, z) and size (x, y, z). The table top is at z = 0.00675.
+
+table:
+  main: {center: [0.0, -0.4085, -0.00225], size: [1.121, 0.617, 0.018]}
+  left: {center: [0.3303, -0.0055, -0.00225], size: [0.4605, 0.189, 0.018]}
+  right: {center: [-0.3303, -0.0055, -0.00225], size: [0.4605, 0.189, 0.018]}
+  stand: {center: [0.0, -0.314, -0.39375], size: [1.10, 0.79, 0.745]}
+
+# Two posts between the pick area and the slots. The launch file puts the same boxes in Gazebo.
+obstacles:
+  post_right: {center: [-0.30, -0.23, 0.15675], size: [0.04, 0.04, 0.30]}
+  post_left: {center: [0.34, -0.23, 0.15675], size: [0.04, 0.04, 0.30]}
+
+margin: 0.01            # added to every side of an obstacle
+low_zone: 0.04          # transit moves stay this far above the table, over all tools on it
+
+planning:
+  planner: RRTConnectkConfigDefault
+  attempts: 8           # paths searched per request, the shortest one is used
+  time: 3.0             # [s] per request
+  requests: 5           # searches per move, if a timed path touches something
+  velocity_scaling: 0.3
+  acceleration_scaling: 0.2

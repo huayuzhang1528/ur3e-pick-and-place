@@ -154,12 +154,16 @@ class PickPlace(Node):
         if hasattr(self.gripper, 'wait_for_server') and not self.gripper.wait_for_server(60.0):
             raise RuntimeError('gripper action server not available')
 
+    def plan(self, cfg, q_start):
+        """Segments of one cycle. ur3e_moveit replaces this to go around obstacles."""
+        return plan_pick_place(cfg, q_start)
+
     def run(self):
         self.wait_until_ready()
         q_start = self.q_meas.copy()
         self.get_logger().info(f'start q [deg] = {np.degrees(q_start).round(1).tolist()}')
 
-        segs = plan_pick_place(self.cfg, q_start)
+        segs = self.plan(self.cfg, q_start)
         total = sum(s.duration for s in segs)
         self.get_logger().info(f'planned {len(segs)} segments, {total:.1f} s of arm motion')
 

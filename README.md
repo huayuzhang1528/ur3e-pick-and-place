@@ -10,6 +10,8 @@ With a camera above the table the arm also **finds** its tools: a neural network
 hemostat, scissors, forceps, a scalpel and a needle holder in random places on the table, and the
 arm sorts each one into its own slot. This part runs in Gazebo on ROS 2 Jazzy.
 
+With obstacles on the table, **MoveIt 2** plans the way around them.
+
 ![Left: the camera finds the five tools. Right: the tools in their slots, arm turned aside](media/tool_sorting.png)
 
 *Left: what the network finds. Right: the same table after sorting, with the arm turned aside.*
@@ -36,11 +38,15 @@ HOME -> pregrasp -> grasp -> [close] -> lift -> preplace -> place -> [open] -> r
 | `ur3e_hande_sim` | Gazebo world, UR3e with the Hand-E, force-limited finger control and one gripper action for both fingers. See its [README](ur3e_hande_sim/README.md) |
 | `ur3e_vision` | Camera calibration, tool detection, sorting node, training code. See its [README](ur3e_vision/README.md) |
 | `ur3e_vision_sim` | Gazebo Harmonic cell with an RGB-D camera and five tools. See its [README](ur3e_vision_sim/README.md) |
+| `ur3e_moveit` | Planning scene and MoveIt 2 setup, transit moves around obstacles. See its [README](ur3e_moveit/README.md) |
 | `ur3e_pick_place` | Grasp poses, timed joint trajectories and the state machine that drives the arm and the gripper. See its [README](ur3e_pick_place/README.md) |
 
 - **Motion.** Moves between places are interpolated in joint space. Moves near the hemostat
   are straight vertical lines, with inverse kinematics solved at every point. Quintic timing
   gives zero velocity and acceleration at both ends of each segment.
+- **Obstacles.** MoveIt 2 replaces the moves between places by paths that touch neither the table,
+  the obstacles nor the arm itself, also with a tool in the hand. The straight lines stay as they
+  are and are checked for contact.
 - **Vision.** The network gives the grasp point and the direction of the tip in the image. The
   calibrated camera turns them into a pose on the table, and the depth image confirms that
   something of the right height is there. After each tool the camera looks again.
@@ -59,6 +65,7 @@ HOME -> pregrasp -> grasp -> [close] -> lift -> preplace -> place -> [open] -> r
 | Jacobian IK along a 10 cm circle in 8 s | at most 0.038 mm |
 | Grasp in Gazebo | fingers stop at 11.1 to 11.2 mm, hemostat put down within 1 mm of the expected place |
 | Sorting with the camera in Gazebo, 21 random layouts | 105 of 105 tools in the right slot, median 0.4 mm and at most 4.3 mm off |
+| Sorting around two posts with MoveIt 2 in Gazebo, 3 random layouts | 15 of 15 tools in the right slot, at most 2.4 mm off, arm and hand touch no post |
 | Real UR3e | the whole recorded motion ran without a stop or an error. The gripper is not part of this run |
 
 ![Jacobian IK along a circle](docs/kinematics/figures/velocity_ik_circle.png)
@@ -139,6 +146,17 @@ rosdep install --from-paths src --ignore-src -y \
 colcon build --symlink-install
 source install/setup.bash
 ros2 launch ur3e_vision sort.launch.py
+```
+
+## Around obstacles
+
+Same workspace as above. `rosdep` also installs MoveIt 2. Two posts stand between the tools and
+their slots:
+
+![Grasped, lifted over the post, put down behind it](media/around_obstacles.png)
+
+```bash
+ros2 launch ur3e_moveit sort.launch.py
 ```
 
 ## Real robot

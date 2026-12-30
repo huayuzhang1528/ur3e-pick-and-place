@@ -31,6 +31,6 @@ jobs:
         run: |
           source install/setup.bash
           cd src/ur3e-pick-and-place
-          for package in ur3e_kinematics ur3e_pick_place ur3e_vision; do
+          for package in ur3e_kinematics ur3e_pick_place ur3e_vision ur3e_moveit; do
             python3 -m pytest -q $package/test
           done
