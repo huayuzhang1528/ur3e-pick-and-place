@@ -23,6 +23,7 @@ With obstacles on the table, **MoveIt 2** plans the way around them.
 ## Demo videos
 
 - [Sorting five tools with the camera in Gazebo](https://youtu.be/ayzJOkX1_WM)
+- [Sorting around two posts with MoveIt 2 in Gazebo](https://youtu.be/PYtIMx7Sepg)
 - [Pick and place in Gazebo](https://youtu.be/y8TAulMdwqs)
 - [Arm motion on the real UR3e](https://youtu.be/ZAM5sSqVsRQ)
 

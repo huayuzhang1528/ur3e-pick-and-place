@@ -52,6 +52,8 @@ Two details matter:
 
 ![Grasped, lifted over the post, put down behind it](../media/around_obstacles.png)
 
+[Video of one run](https://youtu.be/PYtIMx7Sepg), at twice the speed.
+
 **In Gazebo**, two posts, random layouts with five tools each, seeds 1, 2 and 3:
 
 | | |
